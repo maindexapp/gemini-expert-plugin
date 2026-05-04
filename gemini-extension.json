@@ -1,0 +1,10 @@
+{
+  "name": "maindex-expert",
+  "version": "1.0.0",
+  "mcpServers": {
+    "maindex": {
+      "httpUrl": "https://expert.maindex.io/mcp"
+    }
+  },
+  "contextFileNames": ["GEMINI.md"]
+}
