@@ -1,6 +1,6 @@
 {
   "name": "maindex-expert",
-  "version": "1.0.0",
+  "version": "1.2.2",
   "mcpServers": {
     "maindex": {
       "httpUrl": "https://expert.maindex.io/mcp"
