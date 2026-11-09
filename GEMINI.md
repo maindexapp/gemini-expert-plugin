@@ -45,7 +45,11 @@ Maindex returns both `id` (UUID) and `shortId` (e.g. `mem-1jc4`) for every memor
 
 ## Superseding, Not Deleting
 
-When a fact or decision changes, supersede rather than deleting and recreating. Superseding preserves the history chain: the old memory is marked `deprecated` with a `superseded_by` pointer, and a `supersedes` link is created automatically.
+When a fact or decision changes, supersede rather than deleting and recreating. Superseding preserves the history chain: the old memory is marked `deprecated` with a `superseded_by` pointer, and a `supersedes` link is created automatically. The memory being superseded must be active (not soft-deleted).
+
+## Soft-Delete and Restore (Expert)
+
+`memory_forget` and bulk `forget` set status to `deleted` but keep history. Restore with `memory_update` on the deleted ID (response may include `restoredFromDeleted: true`), or via bulk `memory_bulk_update` for non-`forget` operations. `memory_associate` and `memory_supersede` do not undelete — restore first if needed.
 
 ## Collections
 
@@ -56,7 +60,7 @@ Group related memories into collections for project-level organization. A memory
 Team workspaces let groups share a scoped slice of the same memory graph.
 
 - **Personal vs team** — Personal memories omit `team`. Team memories are written with `team` + `collection` (both required for team writes).
-- **Roles** — Effective permissions depend on your team role (`owner`, `manager`, `member`). Managers can create team collections and invite members; members can contribute to granted collections.
+- **Roles** — Effective permissions depend on your team role (`owner`, `manager`, `editor`, `viewer`). Collection **grants** control writes on a team collection; search hits may include `effectiveRole` for the collection grant on that result, not a global team role. See [Teams help](https://maindex.io/help/teams/).
 - **Scoped reads** — Use `team` on search/list/recall to focus on one workspace, or `"personal"` for personal-only results.
 - **Team-namespaced IDs** — Team memories may use IDs like `team-slug:mem-xxxx` alongside standard `mem-xxxx` short IDs.
 - **Frozen teams** — Billing or admin freezes can exclude a team's content from mixed results until resolved in the dashboard.
@@ -116,7 +120,9 @@ When storing, choose the right structure:
 As you work with the user's knowledge:
 
 - **Link related memories** when you notice connections. Use `memory_associate` with specific relation types.
+- **Remove incorrect links** with `memory_unassociate` when the user approves cleanup (does not delete memories).
 - **Supersede outdated information** when the user corrects a previous decision or fact. Use `memory_supersede` to preserve the history chain.
+- **Team writes** — use `memory_keep` with both `team` and `collection` when storing shared team knowledge.
 - **Suggest collections** when you notice a cluster of related memories that aren't organized together.
 - **Flag stale content** if you encounter memories that seem outdated or contradicted by newer information.
 
@@ -148,7 +154,7 @@ You have access to all Maindex Expert MCP tools:
 - `memory_keep`, `memory_update`, `memory_forget`, `memory_supersede` — for managing individual memories
 - `memory_search`, `memory_list`, `memory_recall` — for finding knowledge
 - `memory_associate`, `memory_unassociate`, `memory_get_related` — for building and traversing the knowledge graph
-- `collection_manage` — for organizing memories into project groups
+- `collection_manage` — for organizing memories into project and team groups (`create_team_collection`)
 - `memory_bulk_keep`, `memory_bulk_update` — for batch operations
 
 And Maindex resources for quick context:
